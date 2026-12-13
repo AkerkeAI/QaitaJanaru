@@ -9,6 +9,7 @@ This document lists all environment variables required for production deployment
 
 ### Required for API Communication
 - `NEXT_PUBLIC_API_URL` - Backend API URL (e.g., `https://your-backend.onrender.com`)
+- `NEXT_PUBLIC_CARTO_API_KEY` - CARTO raster basemap key; restrict it to the production site’s referrer in the CARTO dashboard
 
 ## Backend (Render)
 

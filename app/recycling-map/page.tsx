@@ -90,6 +90,8 @@ export default function RecyclingMapPage() {
   const { theme, colors } = useTheme();
   const searchParams = useSearchParams();
   const categoryFilter = searchParams ? searchParams.get("category") : null;
+  const cartoApiKey = process.env.NEXT_PUBLIC_CARTO_API_KEY;
+  const cartoTileUrl = `https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png${cartoApiKey ? `?key=${encodeURIComponent(cartoApiKey)}` : ""}`;
 
   const userLocation = userLocationRaw ? [userLocationRaw.lat, userLocationRaw.lng] as [number, number] : null;
 
@@ -424,9 +426,9 @@ export default function RecyclingMapPage() {
                     className="z-0"
                   >
                     <TileLayer
-                      attribution='&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors'
-                      // Dark themed basemap for eco look
-                      url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+                      attribution='&copy; <a href="https://carto.com/attributions">CARTO</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                      // Dark themed CARTO basemap
+                      url={cartoTileUrl}
                     />
                     {userLocation && (
                       <Marker position={userLocation} icon={userLocationIcon}>
