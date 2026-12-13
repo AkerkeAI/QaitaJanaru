@@ -86,13 +86,23 @@ def login(user: UserLogin, db: Session = Depends(get_db)):
     if not verify_and_upgrade_user_password(db, db_user, user.password):
         raise HTTPException(status_code=401, detail="INCORRECT_PASSWORD")
 
-    # Update streak logic
-    db_user = update_streak(db, db_user)
-    record_login(db_user)
-    auto_claim_completed_tasks(db_user, db)
-    db.add(db_user)
-    db.commit()
-    db.refresh(db_user)
+    # Optional post-auth updates must not turn a valid password into a failed login.
+    try:
+        db_user = update_streak(db, db_user)
+        record_login(db_user)
+        auto_claim_completed_tasks(db_user, db)
+        db.add(db_user)
+        db.commit()
+        db.refresh(db_user)
+    except Exception:
+        logger.exception(
+            "Post-login bookkeeping failed for user_id=%s; allowing authentication",
+            db_user.id,
+        )
+        db.rollback()
+        db_user = db.query(User).filter(User.id == db_user.id).first()
+        if db_user is None:
+            raise HTTPException(status_code=500, detail="LOGIN_TEMPORARILY_UNAVAILABLE")
 
     return {
         "message": "Login successful",
